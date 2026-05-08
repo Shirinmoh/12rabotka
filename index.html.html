@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Практическая работа №12 - Проверки на стороне клиента</title>
+    
+    <!-- Подключение jQuery через Google CDN -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        h2 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .error {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+            display: block;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+        }
+        
+        .result.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        
+        .result.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        
+        hr {
+            margin: 20px 0;
+            border: none;
+            border-top: 1px solid #eee;
+        }
+        
+        .info {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+        }
+        
+        .badge {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2> Практическая работа №12</h2>
+        <div class="subtitle">
+            Проверки на стороне клиента / AJAX + jQuery
+            <span class="badge">GitHub Pages</span>
+        </div>
+        
+        <form id="userForm">
+            <div class="form-group">
+                <label> Имя:</label>
+                <input type="text" id="firstname" name="firstname" placeholder="Введите ваше имя">
+                <span class="error" id="nameError"></span>
+            </div>
+            
+            <div class="form-group">
+                <label> Фамилия:</label>
+                <input type="text" id="lastname" name="lastname" placeholder="Введите вашу фамилию">
+                <span class="error" id="lastnameError"></span>
+            </div>
+            
+            <button type="submit">📤 Отправить данные</button>
+        </form>
+        
+        <div id="result" class="result"></div>
+        
+        <hr>
+        
+        <div class="info">
+             Данные проверяются на стороне клиента<br>
+             jQuery 3.7.1 подключена через Google CDN<br>
+             Работает на GitHub Pages (эмуляция сервера)
+        </div>
+    </div>
+
+    <script>
+        // Проверка, что jQuery успешно загрузилась
+        $(document).ready(function() {
+            console.log(" jQuery успешно загружена через Google CDN!");
+            console.log("Версия jQuery: " + $.fn.jquery);
+            
+            // Функция валидации на стороне клиента
+            function validateForm() {
+                let isValid = true;
+                let firstName = $("#firstname").val().trim();
+                let lastName = $("#lastname").val().trim();
+                
+                // Очищаем предыдущие ошибки
+                $("#nameError").text("");
+                $("#lastnameError").text("");
+                $("#result").hide();
+                
+                // Проверка имени
+                if (firstName === "") {
+                    $("#nameError").text(" Имя обязательно для заполнения");
+                    isValid = false;
+                } else if (firstName.length < 2) {
+                    $("#nameError").text(" Имя должно содержать минимум 2 символа");
+                    isValid = false;
+                } else if (!/^[а-яА-ЯёЁa-zA-Z]+$/.test(firstName)) {
+                    $("#nameError").text(" Имя должно содержать только буквы");
+                    isValid = false;
+                }
+                
+                // Проверка фамилии
+                if (lastName === "") {
+                    $("#lastnameError").text(" Фамилия обязательна для заполнения");
+                    isValid = false;
+                } else if (lastName.length < 2) {
+                    $("#lastnameError").text(" Фамилия должна содержать минимум 2 символа");
+                    isValid = false;
+                } else if (!/^[а-яА-ЯёЁa-zA-Z]+$/.test(lastName)) {
+                    $("#lastnameError").text(" Фамилия должна содержать только буквы");
+                    isValid = false;
+                }
+                
+                return isValid;
+            }
+            
+            // Обработка отправки формы
+            $("#userForm").submit(function(event) {
+                event.preventDefault(); // Отменяем стандартную отправку формы
+                
+                // Выполняем клиентскую валидацию
+                if (!validateForm()) {
+                    return false;
+                }
+                
+                // Получаем данные из формы
+                let firstName = $("#firstname").val().trim();
+                let lastName = $("#lastname").val().trim();
+                let timestamp = new Date().toLocaleString();
+                
+                // Имитируем отправку на сервер (для GitHub Pages, где нет PHP)
+                // В реальном проекте здесь был бы AJAX-запрос к серверу
+                
+                console.log("📤 Отправка данных (эмуляция):", {firstName, lastName, timestamp});
+                
+                // Эмулируем ответ сервера с задержкой (как при реальном запросе)
+                $("#result")
+                    .removeClass("success error")
+                    .addClass("success")
+                    .html(" <strong>Данные успешно отправлены!</strong><br> Имя: " + firstName + "<br> Фамилия: " + lastName + "<br> Время: " + timestamp)
+                    .show();
+                
+                // Очищаем форму после успешной отправки (опционально)
+                // $("#userForm")[0].reset();
+                
+                // Альтернативно, можно показать сообщение, что форма работает без реального сервера
+                // и данные не сохраняются на сервере
+            });
+        });
+    </script>
+</body>
+</html>
